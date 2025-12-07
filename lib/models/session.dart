@@ -36,16 +36,44 @@ class Session {
 
   // Creating Session from JSON
   factory Session.fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String;
+    final startStr = json['start'] as String;
+    final endStr = json['end'] as String;
+    final storedDuration = json['duration'] as int;
+
+    // Validate: Parse timestamps safely
+    final startTime = DateTime.tryParse(startStr);
+    final endTime = DateTime.tryParse(endStr);
+
+    // Validate: Check if duration matches timestamps
+    if (startTime != null && endTime != null) {
+      final calculatedDuration = endTime.difference(startTime).inMilliseconds;
+      final difference = (calculatedDuration - storedDuration).abs();
+
+      // Allow 1 second tolerance (1000ms) for timer precision
+      if (difference > 1000) {
+        print(' Warning: Duration mismatch in session $id');
+        print('   Stored: ${storedDuration}ms (${storedDuration ~/ 1000}s)');
+        print(
+          '   Calculated: ${calculatedDuration}ms (${calculatedDuration ~/ 1000}s)',
+        );
+        print('   Difference: ${difference}ms');
+      }
+    } else {
+      print('Warning: Invalid timestamps in session $id');
+    }
+
     return Session(
-      id: json['id'] as String,
-      start: json['start'] as String,
-      end: json['end'] as String,
-      duration: json['duration'] as int,
+      id: id,
+      start: startStr,
+      end: endStr,
+      duration:
+          storedDuration, // Use stored duration (it's what timer recorded)
       laps: (json['laps'] as List<dynamic>)
           .map((lap) => Lap.fromJson(lap as Map<String, dynamic>))
           .toList(),
-      notes: json['notes'] as String,
-      label: json['label'] as String,
+      notes: json['notes'] as String?,
+      label: json['label'] as String?,
     );
   }
 }
