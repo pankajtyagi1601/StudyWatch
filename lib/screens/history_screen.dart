@@ -61,7 +61,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (_dailyGoal == null) return 0;
     final todayMinutes = msToMinutes(_getTodayStudyTime());
     final percentage = (todayMinutes / _dailyGoal!.dailyGoalMinutes) * 100;
-    return percentage > 100 ? 100 : percentage;
+    return percentage.clamp(0.0, 100.0);
   }
 
   void _showGoalDialog() {

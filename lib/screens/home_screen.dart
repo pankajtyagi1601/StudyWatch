@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_dailyGoal == null) return 0;
     final todayMinutes = msToMinutes(_todayTotal);
     final percentage = (todayMinutes / _dailyGoal!.dailyGoalMinutes) * 100;
-    return percentage > 100 ? 100 : percentage;
+    return percentage.clamp(0.0, 100.0);
   }
 
   List<Session> _getTodaySessions() {
