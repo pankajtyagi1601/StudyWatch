@@ -1,4 +1,5 @@
 import "./lap.dart";
+import 'package:study_timer/constants/app_constants.dart';
 
 /// Represent Study Session
 class Session {
@@ -51,7 +52,7 @@ class Session {
       final difference = (calculatedDuration - storedDuration).abs();
 
       // Allow 1 second tolerance (1000ms) for timer precision
-      if (difference > 1000) {
+      if (difference > AppConstants.durationToleranceMs) {
         print(' Warning: Duration mismatch in session $id');
         print('   Stored: ${storedDuration}ms (${storedDuration ~/ 1000}s)');
         print(

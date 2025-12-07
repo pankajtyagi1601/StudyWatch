@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:study_timer/constants/app_constants.dart';
 import 'package:study_timer/models/lap.dart';
 import 'package:study_timer/models/session.dart';
 import 'package:study_timer/services/storage_service.dart';
@@ -52,7 +53,7 @@ class _TimerScreenState extends State<TimerScreen> {
       _lapStartTime = _milliseconds;
     });
 
-    _timer = Timer.periodic(const Duration(milliseconds: 10), (timer) {
+    _timer = Timer.periodic(AppConstants.timerInterval, (timer) {
       setState(() {
         _milliseconds += 10;
       });
@@ -174,7 +175,7 @@ class _TimerScreenState extends State<TimerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1a1a),
+        backgroundColor: AppConstants.backgroundDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'What are you studying?',
@@ -221,7 +222,7 @@ class _TimerScreenState extends State<TimerScreen> {
               _startTimerWithLabel();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0a7e3e),
+              backgroundColor: AppConstants.primaryGreen,
             ),
             child: const Text('Start'),
           ),
@@ -235,7 +236,7 @@ class _TimerScreenState extends State<TimerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1a1a),
+        backgroundColor: AppConstants.backgroundDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Session Complete!',
@@ -281,7 +282,7 @@ class _TimerScreenState extends State<TimerScreen> {
               _saveSession(notes: _sessionNotes);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0a7e3e),
+              backgroundColor: AppConstants.primaryGreen,
             ),
             child: const Text('Save'),
           ),
@@ -295,7 +296,7 @@ class _TimerScreenState extends State<TimerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1a1a),
+        backgroundColor: AppConstants.backgroundDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Existing Session',
@@ -326,7 +327,7 @@ class _TimerScreenState extends State<TimerScreen> {
               _continueTimer(); // Resume existing session
             },
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF0a7e3e),
+              foregroundColor: AppConstants.primaryGreen,
             ),
             child: const Text('Continue Existing'),
           ),
@@ -337,7 +338,7 @@ class _TimerScreenState extends State<TimerScreen> {
               _startTimer(); // Start fresh
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFF7518),
+              backgroundColor: AppConstants.secondaryOrange,
             ),
             child: const Text('Start Fresh'),
           ),
@@ -372,7 +373,7 @@ class _TimerScreenState extends State<TimerScreen> {
                         ),
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: const Color(0xFF0a7e3e),
+                            color: AppConstants.primaryGreen,
                             width: 2,
                           ),
                           borderRadius: BorderRadius.circular(20),
@@ -448,7 +449,7 @@ class _TimerScreenState extends State<TimerScreen> {
                       const SizedBox(width: 85),
                       _buildControlButton(
                         icon: Icons.play_arrow,
-                        color: const Color(0xFF0a7e3e),
+                        color: AppConstants.primaryGreen,
                         borderColor: const Color(
                           0xFF0a7e3e,
                         ).withValues(alpha: 0.5),
@@ -458,13 +459,13 @@ class _TimerScreenState extends State<TimerScreen> {
                     ] else if (_isPaused) ...[
                       _buildControlButton(
                         icon: Icons.refresh,
-                        color: const Color(0xFFb9afaf),
-                        borderColor: const Color(0xFF333333),
+                        color: AppConstants.textBeige,
+                        borderColor: AppConstants.borderDark,
                         onPressed: _resetTimer,
                       ),
                       _buildControlButton(
                         icon: Icons.play_arrow,
-                        color: const Color(0xFFFF7518),
+                        color: AppConstants.secondaryOrange,
                         borderColor: const Color(
                           0xFFFF7518,
                         ).withValues(alpha: 0.36),
@@ -472,7 +473,7 @@ class _TimerScreenState extends State<TimerScreen> {
                       ),
                       _buildControlButton(
                         icon: Icons.stop,
-                        color: const Color(0xFF0aa851),
+                        color: AppConstants.primaryGreen,
                         borderColor: const Color(
                           0xFF0a7e3e,
                         ).withValues(alpha: 0.46),
@@ -481,13 +482,13 @@ class _TimerScreenState extends State<TimerScreen> {
                     ] else ...[
                       _buildControlButton(
                         icon: Icons.local_cafe,
-                        color: const Color(0xFFb9afaf),
-                        borderColor: const Color(0xFF333333),
+                        color: AppConstants.textBeige,
+                        borderColor: AppConstants.borderDark,
                         onPressed: _addLap,
                       ),
                       _buildControlButton(
                         icon: Icons.pause,
-                        color: const Color(0xFFFF7518),
+                        color: AppConstants.secondaryOrange,
                         borderColor: const Color(
                           0xFFFF7518,
                         ).withValues(alpha: 0.36),
@@ -506,7 +507,7 @@ class _TimerScreenState extends State<TimerScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1a1a1a),
+                    color: AppConstants.backgroundDark,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.1),
@@ -622,8 +623,8 @@ class _TimerScreenState extends State<TimerScreen> {
     required VoidCallback onPressed,
   }) {
     return Container(
-      width: 85,
-      height: 85,
+      width: AppConstants.controlButtonSize,
+      height: AppConstants.controlButtonSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: borderColor ?? color, width: 1),

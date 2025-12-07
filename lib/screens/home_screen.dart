@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:study_timer/constants/app_constants.dart';
 import 'package:study_timer/models/session.dart';
 import 'package:study_timer/models/study_goal.dart';
 import 'package:study_timer/services/storage_service.dart';
@@ -115,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Container(
                             height: 8,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1a1a1a),
+                              color: AppConstants.backgroundDark,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: FractionallySizedBox(
@@ -125,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 decoration: BoxDecoration(
                                   color: _getProgressPercentage() >= 100
                                       ? const Color(0xFFFFD700)
-                                      : const Color(0xFF0a7e3e),
+                                      : AppConstants.primaryGreen,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                               ),
@@ -148,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   fontSize: 14,
                                   color: _getProgressPercentage() >= 100
                                       ? const Color(0xFFFFD700)
-                                      : const Color(0xFF0a7e3e),
+                                      : AppConstants.primaryGreen,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -210,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1a1a1a),
+        color: AppConstants.backgroundDark,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -246,7 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1a1a1a),
+        color: AppConstants.backgroundDark,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

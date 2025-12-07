@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:study_timer/constants/app_constants.dart';
 import 'package:study_timer/models/session.dart';
 import 'package:study_timer/models/study_goal.dart';
 import 'package:study_timer/services/storage_service.dart';
@@ -69,7 +70,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF1a1a1a),
+          backgroundColor: AppConstants.backgroundDark,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -113,7 +114,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: _selectedGoal == minutes
-                                  ? const Color(0xFF0a7e3e)
+                                  ? AppConstants.primaryGreen
                                   : const Color(0xFF2a2a2a),
                               width: 2,
                             ),
@@ -212,12 +213,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                 if (_isCustomGoal) {
                   final custom = int.tryParse(_customGoalController.text);
-                  if (custom == null || custom <= 0 || custom > 1440) {
+                  if (custom == null ||
+                      custom < AppConstants.minDailyGoalMinutes ||
+                      custom > AppConstants.maxDailyGoalMinutes) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
-                            'Please enter a valid number (1-1440 minutes)',
+                            'Please enter a valid number (${AppConstants.minDailyGoalMinutes}-${AppConstants.maxDailyGoalMinutes} minutes)',
                           ),
                           backgroundColor: Color(0xFF8b1a1a),
                         ),
@@ -257,7 +260,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0a7e3e),
+                backgroundColor: AppConstants.primaryGreen,
               ),
               child: const Text('Save'),
             ),
@@ -271,7 +274,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1a1a),
+        backgroundColor: AppConstants.backgroundDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Delete Session',
@@ -326,7 +329,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1a1a),
+        backgroundColor: AppConstants.backgroundDark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Clear All History',
@@ -417,7 +420,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     Container(
                       height: 8,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1a1a1a),
+                        color: AppConstants.backgroundDark,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: FractionallySizedBox(
@@ -427,7 +430,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           decoration: BoxDecoration(
                             color: progress >= 100
                                 ? const Color(0xFFFFD700)
-                                : const Color(0xFF0a7e3e),
+                                : AppConstants.primaryGreen,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -449,7 +452,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           style: TextStyle(
                             color: progress >= 100
                                 ? const Color(0xFFFFD700)
-                                : const Color(0xFF0a7e3e),
+                                : AppConstants.primaryGreen,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -536,7 +539,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       margin: const EdgeInsets.only(bottom: 12),
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF1a1a1a),
+                                        color: AppConstants.backgroundDark,
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
                                           color: Colors.white.withValues(
