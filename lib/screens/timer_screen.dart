@@ -19,6 +19,7 @@ class _TimerScreenState extends State<TimerScreen> {
 
   bool _isRunning = false;
   bool _isPaused = false;
+  bool _isSaving = false;
   int _milliseconds = 0;
   DateTime? _startTime;
   List<Lap> _laps = [];
@@ -104,9 +105,12 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   void _stopTimer() {
+    if (_isSaving) return;
+
     _timer?.cancel();
 
     if (_milliseconds > 0) {
+      setState(() => _isSaving = true);
       _showNotesDialog();
     } else {
       _resetTimerState();
@@ -127,7 +131,7 @@ class _TimerScreenState extends State<TimerScreen> {
     final sessions = await _storage.loadSession();
     sessions.insert(0, session);
     await _storage.saveSessions(sessions);
-    
+
     print('✅ Session saved: ${formatTime(_milliseconds)}');
     _resetTimerState();
   }
@@ -136,6 +140,7 @@ class _TimerScreenState extends State<TimerScreen> {
     setState(() {
       _isRunning = false;
       _isPaused = false;
+      _isSaving = false;
       _milliseconds = 0;
       _startTime = null;
       _laps = [];
@@ -357,7 +362,10 @@ class _TimerScreenState extends State<TimerScreen> {
 
               // Control Buttons (Fixed position)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 30),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 40,
+                  vertical: 30,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -366,7 +374,9 @@ class _TimerScreenState extends State<TimerScreen> {
                       _buildControlButton(
                         icon: Icons.play_arrow,
                         color: const Color(0xFF0a7e3e),
-                        borderColor: const Color(0xFF0a7e3e).withValues(alpha: 0.5),
+                        borderColor: const Color(
+                          0xFF0a7e3e,
+                        ).withValues(alpha: 0.5),
                         onPressed: _startTimer,
                       ),
                       const SizedBox(width: 85),
@@ -380,13 +390,17 @@ class _TimerScreenState extends State<TimerScreen> {
                       _buildControlButton(
                         icon: Icons.play_arrow,
                         color: const Color(0xFFFF7518),
-                        borderColor: const Color(0xFFFF7518).withValues(alpha: 0.36),
+                        borderColor: const Color(
+                          0xFFFF7518,
+                        ).withValues(alpha: 0.36),
                         onPressed: _continueTimer,
                       ),
                       _buildControlButton(
                         icon: Icons.stop,
                         color: const Color(0xFF0aa851),
-                        borderColor: const Color(0xFF0a7e3e).withValues(alpha: 0.46),
+                        borderColor: const Color(
+                          0xFF0a7e3e,
+                        ).withValues(alpha: 0.46),
                         onPressed: _stopTimer,
                       ),
                     ] else ...[
@@ -399,7 +413,9 @@ class _TimerScreenState extends State<TimerScreen> {
                       _buildControlButton(
                         icon: Icons.pause,
                         color: const Color(0xFFFF7518),
-                        borderColor: const Color(0xFFFF7518).withValues(alpha: 0.36),
+                        borderColor: const Color(
+                          0xFFFF7518,
+                        ).withValues(alpha: 0.36),
                         onPressed: _pauseTimer,
                       ),
                       const SizedBox(width: 85),
@@ -464,10 +480,7 @@ class _TimerScreenState extends State<TimerScreen> {
                           ),
                         ],
                       ),
-                      const Divider(
-                        color: Color(0xFF333333),
-                        height: 20,
-                      ),
+                      const Divider(color: Color(0xFF333333), height: 20),
 
                       // Laps List
                       ..._laps.asMap().entries.map((entry) {
