@@ -6,7 +6,6 @@ import 'package:study_timer/models/study_goal.dart';
 import 'package:study_timer/services/storage_service.dart';
 import 'package:study_timer/utils/time_utils.dart';
 
-
 // lib/screens/history_screen.dart
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -107,7 +106,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: _selectedGoal == minutes
-                                ? const Color(0xFF0a7e3e).withValues(alpha:0.13)
+                                ? const Color(
+                                    0xFF0a7e3e,
+                                  ).withValues(alpha: 0.13)
                                 : const Color(0xFF2a2a2a),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
@@ -196,14 +197,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 if (_isCustomGoal) {
                   // Just go back to options
                   setDialogState(() {
-                      _isCustomGoal = false;
-                      _customGoalController.clear();
+                    _isCustomGoal = false;
+                    _customGoalController.clear();
                   });
                 } else {
                   Navigator.pop(dialogContext);
                 }
               },
-              child: Text(_isCustomGoal ? 'Back' : 'Cancel',),
+              child: Text(_isCustomGoal ? 'Back' : 'Cancel'),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -211,12 +212,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
                 if (_isCustomGoal) {
                   final custom = int.tryParse(_customGoalController.text);
-                  if (custom == null || custom <= 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a valid number'),
-                      ),
-                    );
+                  if (custom == null || custom <= 0 || custom > 1440) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please enter a valid number (1-1440 minutes)',
+                          ),
+                          backgroundColor: Color(0xFF8b1a1a),
+                        ),
+                      );
+                    }
                     return;
                   }
                   goalMinutes = custom;
@@ -492,7 +498,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         color: const Color(0xFF1a1a1a),
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: Colors.white.withValues(alpha:0.44),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.44,
+                                          ),
                                         ),
                                       ),
                                       child: Row(
