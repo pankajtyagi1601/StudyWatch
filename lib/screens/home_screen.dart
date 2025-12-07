@@ -19,22 +19,25 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Session> _sessions = [];
   StudyGoal? _dailyGoal;
   int _todayTotal = 0;
-  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     _loadData();
-    _refreshTimer = Timer.periodic((const Duration(seconds: 1)), (_) {
-      _loadData();
-    });
   }
 
   @override
   void dispose() {
-    _refreshTimer?.cancel();
     super.dispose();
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // This is called when the screen becomes visible
+    // It's cheaper than polling every second
+    _loadData();
+}
 
   Future<void> _loadData() async {
     final sessions = await _storage.loadSession();
