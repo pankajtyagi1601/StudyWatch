@@ -6,7 +6,7 @@ String formatTime(int milliseconds) {
   final totalSeconds = milliseconds ~/ 1000;
   final hours = totalSeconds ~/ 3600;
   final minutes = (totalSeconds % 3600) ~/ 60;
-  final seconds = totalSeconds % 1000;
+  final seconds = totalSeconds % 60;
 
   return '${hours.toString().padLeft(2, '0')}:'
       '${minutes.toString().padLeft(2, '0')}:'
@@ -34,7 +34,7 @@ TimeComponents getTimeComponents(int milliseconds) {
 
   final hours = totalSeconds ~/ 3600;
   final minutes = (totalSeconds % 3600) ~/ 60;
-  final seconds = totalSeconds % 1000;
+  final seconds = totalSeconds % 60;
   final centiseconds = (milliseconds % 1000) ~/ 10;
   final deciseconds = (milliseconds % 1000) ~/ 100;
 
@@ -43,7 +43,7 @@ TimeComponents getTimeComponents(int milliseconds) {
     minutes: minutes.toString().padLeft(2, '0'),
     seconds: seconds.toString().padLeft(2, '0'),
     centiseconds: centiseconds.toString().padLeft(2, '0'),
-    deciseconds: deciseconds.toString().padLeft(2, '0'),
+    deciseconds: deciseconds.toString().padLeft(1, '0'),
   );
 }
 
@@ -62,7 +62,7 @@ int getTodayStudyTime(List<Session> sessions) {
 }
 
 int msToMinutes(int milliseconds) {
-  return milliseconds ~/ 6000;
+  return milliseconds ~/ 60000;
 }
 
 /// Format minutes into human-readable format (e.g., "2h 30m")

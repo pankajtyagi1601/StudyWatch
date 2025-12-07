@@ -1,3 +1,5 @@
+// lib/screens/timer_screen.dart (FIXED - Laps below buttons)
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:study_timer/models/lap.dart';
@@ -33,7 +35,6 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   void _startTimer() {
-    // show label dialog first
     _showLabelDialog();
   }
 
@@ -126,7 +127,8 @@ class _TimerScreenState extends State<TimerScreen> {
     final sessions = await _storage.loadSession();
     sessions.insert(0, session);
     await _storage.saveSessions(sessions);
-
+    
+    print('✅ Session saved: ${formatTime(_milliseconds)}');
     _resetTimerState();
   }
 
@@ -187,7 +189,7 @@ class _TimerScreenState extends State<TimerScreen> {
               Navigator.pop(context);
               _startTimerWithLabel();
             },
-            child: const Text('skip'),
+            child: const Text('Skip'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -220,7 +222,7 @@ class _TimerScreenState extends State<TimerScreen> {
           children: [
             const Text(
               'What did you learn or accomplish?',
-              style: TextStyle(color: Color(0xFF888888), fontSize: 24),
+              style: TextStyle(color: Color(0xFF888888), fontSize: 14),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -228,7 +230,8 @@ class _TimerScreenState extends State<TimerScreen> {
               maxLines: 4,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'e.g., Completed chapter 5...',
+                hintText: 'e.g., Completed chapter 5, learned about...',
+                hintStyle: const TextStyle(color: Color(0xFF666666)),
                 filled: true,
                 fillColor: const Color(0xFF2a2a2a),
                 border: OutlineInputBorder(
@@ -270,264 +273,255 @@ class _TimerScreenState extends State<TimerScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            // Timer Display
-            Expanded(
-              child: Stack(
-                children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              // Timer Display (Fixed position, large size)
+              SizedBox(
+                height: screenHeight * 0.75, // Takes most of screen
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Session Label - FIXED: isNotEmpty
+                    if (_sessionLabel.isNotEmpty)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 40),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: const Color(0xFF0a7e3e),
+                            width: 2,
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          _sessionLabel,
+                          style: const TextStyle(
+                            color: Color(0xFF0a7e3e),
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+
+                    // Hours
+                    Text(
+                      timeComp.hours,
+                      style: TextStyle(
+                        fontSize: screenHeight * 0.15,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        height: 0.8,
+                      ),
+                    ),
+
+                    // Minutes
+                    Text(
+                      timeComp.minutes,
+                      style: TextStyle(
+                        fontSize: screenHeight * 0.15,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        height: 0.8,
+                      ),
+                    ),
+
+                    // Seconds
+                    Text(
+                      timeComp.seconds,
+                      style: TextStyle(
+                        fontSize: screenHeight * 0.15,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        height: 0.8,
+                      ),
+                    ),
+
+                    // Milliseconds - FIXED: Different for running vs paused
+                    Text(
+                      _isRunning
+                          ? '.${timeComp.deciseconds}'
+                          : '.${timeComp.centiseconds}',
+                      style: TextStyle(
+                        fontSize: screenHeight * 0.08,
+                        color: const Color(0xFF888888),
+                        fontWeight: FontWeight.bold,
+                        height: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Control Buttons (Fixed position)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 30),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (!_isRunning && !_isPaused) ...[
+                      const SizedBox(width: 85),
+                      _buildControlButton(
+                        icon: Icons.play_arrow,
+                        color: const Color(0xFF0a7e3e),
+                        borderColor: const Color(0xFF0a7e3e).withValues(alpha: 0.5),
+                        onPressed: _startTimer,
+                      ),
+                      const SizedBox(width: 85),
+                    ] else if (_isPaused) ...[
+                      _buildControlButton(
+                        icon: Icons.refresh,
+                        color: const Color(0xFFb9afaf),
+                        borderColor: const Color(0xFF333333),
+                        onPressed: _resetTimer,
+                      ),
+                      _buildControlButton(
+                        icon: Icons.play_arrow,
+                        color: const Color(0xFFFF7518),
+                        borderColor: const Color(0xFFFF7518).withValues(alpha: 0.36),
+                        onPressed: _continueTimer,
+                      ),
+                      _buildControlButton(
+                        icon: Icons.stop,
+                        color: const Color(0xFF0aa851),
+                        borderColor: const Color(0xFF0a7e3e).withValues(alpha: 0.46),
+                        onPressed: _stopTimer,
+                      ),
+                    ] else ...[
+                      _buildControlButton(
+                        icon: Icons.local_cafe,
+                        color: const Color(0xFFb9afaf),
+                        borderColor: const Color(0xFF333333),
+                        onPressed: _addLap,
+                      ),
+                      _buildControlButton(
+                        icon: Icons.pause,
+                        color: const Color(0xFFFF7518),
+                        borderColor: const Color(0xFFFF7518).withValues(alpha: 0.36),
+                        onPressed: _pauseTimer,
+                      ),
+                      const SizedBox(width: 85),
+                    ],
+                  ],
+                ),
+              ),
+
+              // Laps Section - BELOW buttons, visible when scrolling down
+              if (_laps.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1a1a1a),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Session Label
-                      if (_sessionLabel.isEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 40),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: const Color(0xFF0a7e3e),
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            _sessionLabel,
-                            style: const TextStyle(
-                              color: Color(0xFF0a7e3e),
-                              fontSize: 16,
+                      // Header
+                      const Row(
+                        children: [
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                              'Break',
+                              style: TextStyle(
+                                color: Color(0xFF888888),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-
-                      // Hours
-                      Text(
-                        timeComp.hours,
-                        style: TextStyle(
-                          fontSize: screenHeight * 0.15,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          height: 0.8,
-                        ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              'Break Time',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFF888888),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                              'Total',
+                              textAlign: TextAlign.right,
+                              style: TextStyle(
+                                color: Color(0xFF888888),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(
+                        color: Color(0xFF333333),
+                        height: 20,
                       ),
 
-                      // Minutes
-                      Text(
-                        timeComp.minutes,
-                        style: TextStyle(
-                          fontSize: screenHeight * 0.15,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          height: 0.8,
-                        ),
-                      ),
-
-                      // Seconds
-                      Text(
-                        timeComp.seconds,
-                        style: TextStyle(
-                          fontSize: screenHeight * 0.15,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          height: 0.8,
-                        ),
-                      ),
-
-                      // Milliseconds
-                      Text(
-                        _isRunning
-                            ? '.${timeComp.deciseconds}'
-                            : '.${timeComp.deciseconds}',
-                        style: TextStyle(
-                          fontSize: screenHeight * 0.15,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          height: 0.8,
-                        ),
-                      ),
+                      // Laps List
+                      ..._laps.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final lap = entry.value;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 1,
+                                child: Text(
+                                  '#${_laps.length - index}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  formatTime(lap.lapTime),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color(0xFF0a7e3e),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Text(
+                                  formatTime(lap.totalTime),
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    color: Color(0xFF888888),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
-
-                  // Laps Overview
-                  if (_laps.isNotEmpty)
-                    Positioned(
-                      bottom: 20,
-                      left: 20,
-                      right: 20,
-                      child: Container(
-                        constraints: BoxConstraints(
-                          maxHeight: screenHeight * 0.25,
-                        ),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: ListView.builder(
-                                reverse: false,
-                                itemCount: _laps.length,
-                                itemBuilder: (context, index) {
-                                  final lap = _laps[index];
-                                  return Container(
-                                    margin: const EdgeInsets.only(bottom: 4),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: const Color(
-                                        0xFF1a1a1a,
-                                      ).withValues(alpha: 0.9),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          flex: 1,
-                                          child: Text(
-                                            '#${_laps.length - index}',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 15,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          flex: 2,
-                                          child: Text(
-                                            formatTime(lap.lapTime),
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 15,
-                                            ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          flex: 1,
-                                          child: Text(
-                                            formatTime(lap.totalTime),
-                                            textAlign: TextAlign.right,
-                                            style: const TextStyle(
-                                              color: Color(0xFF888888),
-                                              fontSize: 15,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            Container(
-                              margin: const EdgeInsets.only(top: 8),
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.07),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Expanded(
-                                    flex: 1,
-                                    child: Text(
-                                      'Break',
-                                      style: TextStyle(
-                                        color: Color(0xFFCCCCCC),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    flex: 2,
-                                    child: Text(
-                                      'Break Time',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Color(0xFFCCCCCC),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    flex: 1,
-                                    child: Text(
-                                      'Total',
-                                      textAlign: TextAlign.right,
-                                      style: TextStyle(
-                                        color: Color(0xFFCCCCCC),
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 30),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (!_isRunning && !_isPaused) ...[
-                    const SizedBox(width: 85),
-                    _buildControlButton(
-                      icon: Icons.refresh,
-                      color: const Color(0xFFb9afaf),
-                      borderColor: const Color(0xFF333333),
-                      onPressed: _startTimer,
-                    ),
-                    const SizedBox(width: 85),
-                  ] else if (_isPaused) ...[
-                    _buildControlButton(
-                      icon: Icons.play_arrow,
-                      color: const Color(0xFFb9afaf),
-                      borderColor: const Color(0xFF333333),
-                      onPressed: _resetTimer,
-                    ),
-                    _buildControlButton(
-                      icon: Icons.play_arrow,
-                      color: const Color(0xFFb9afaf),
-                      borderColor: const Color(
-                        0xFFFF7518,
-                      ).withValues(alpha: 0.36),
-                      onPressed: _continueTimer,
-                    ),
-                    _buildControlButton(
-                      icon: Icons.stop,
-                      color: const Color(0xFFb9afaf),
-                      borderColor: const Color(
-                        0xFF0a7e3e,
-                      ).withValues(alpha: 0.46),
-                      onPressed: _stopTimer,
-                    ),
-                  ] else ...[
-                    _buildControlButton(
-                      icon: Icons.local_cafe,
-                      color: const Color(0xFFb9afaf),
-                      borderColor: const Color(0xFF333333),
-                      onPressed: _addLap,
-                    ),
-                    _buildControlButton(
-                      icon: Icons.pause,
-                      color: const Color(0xFFb9afaf),
-                      borderColor: const Color(0xFF333333),
-                      onPressed: _pauseTimer,
-                    ),
-                    const SizedBox(width: 85),
-                  ],
-                ],
-              ),
-            ),
-          ],
+                ),
+                const SizedBox(height: 40), // Extra space at bottom
+              ],
+            ],
+          ),
         ),
       ),
     );
