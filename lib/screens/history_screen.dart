@@ -332,10 +332,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final progress = _getProgressPercentage();
     final groupedSessions = groupSessionByDate(_sessions);
-    final categories = groupedSessions.keys.toList()
-      ..sort((a, b) {
-        return DateTime.parse(b).compareTo(DateTime.parse(a));
-      });
+    final categories = groupedSessions.keys.toList();
 
     return Scaffold(
       body: SafeArea(

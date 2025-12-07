@@ -54,7 +54,7 @@ int getTodayStudyTime(List<Session> sessions) {
 
   return sessions
       .where((session) {
-        final sessionDate = DateTime.parse(session.start);
+        final sessionDate = DateTime.tryParse(session.start) ?? DateTime.now();
         return sessionDate.isAfter(todayStart) &&
             sessionDate.isBefore(todayEnd);
       })
@@ -87,7 +87,7 @@ Map<String, List<Session>> groupSessionByDate(List<Session> sessions) {
   final grouped = <String, List<Session>>{};
 
   for (final session in sessions) {
-    final sessionDate = DateTime.parse(session.start);
+    final sessionDate = DateTime.tryParse(session.start) ?? DateTime.now();
     final sessionStart = DateTime(
       sessionDate.year,
       sessionDate.month,

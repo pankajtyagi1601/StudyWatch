@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // This is called when the screen becomes visible
     // It's cheaper than polling every second
     _loadData();
-}
+  }
 
   Future<void> _loadData() async {
     final sessions = await _storage.loadSession();
@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final todayStart = DateTime(today.year, today.month, today.day);
     final todayEnd = todayStart.add(const Duration(days: 1));
     return _sessions.where((session) {
-      final sessionDate = DateTime.parse(session.start);
+      final sessionDate = DateTime.tryParse(session.start) ?? DateTime.now();
       return sessionDate.isAfter(todayStart) && sessionDate.isBefore(todayEnd);
     }).toList();
   }
@@ -72,7 +72,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int _getWeekTotal() {
     final oneWeekAgo = DateTime.now().subtract(const Duration(days: 7));
     return _sessions
-        .where((session) => DateTime.parse(session.start).isAfter(oneWeekAgo))
+        .where((session) {
+          final date = DateTime.tryParse(session.start);
+          return date != null && date.isAfter(oneWeekAgo);
+        })
         .fold(0, (total, session) => total + session.duration);
   }
 
