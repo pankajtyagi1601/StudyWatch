@@ -36,6 +36,11 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   void _startTimer() {
+    if (_isPaused && _milliseconds > 0) {
+      _showWarningDialog(); // Warn user about data loss
+      return;
+    }
+
     _showLabelDialog();
   }
 
@@ -279,6 +284,62 @@ class _TimerScreenState extends State<TimerScreen> {
               backgroundColor: const Color(0xFF0a7e3e),
             ),
             child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showWarningDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1a1a1a),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Existing Session',
+          style: TextStyle(color: Color(0xFFFF7518), fontSize: 24),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'You have a paused session with ${formatTime(_milliseconds)} on the timer.',
+              style: const TextStyle(color: Color(0xFF888888), fontSize: 14),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Starting a new session will discard this time. What would you like to do?',
+              style: TextStyle(color: Color(0xFF888888), fontSize: 14),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _continueTimer(); // Resume existing session
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF0a7e3e),
+            ),
+            child: const Text('Continue Existing'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _resetTimer(); // Clear existing session
+              _startTimer(); // Start fresh
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF7518),
+            ),
+            child: const Text('Start Fresh'),
           ),
         ],
       ),
