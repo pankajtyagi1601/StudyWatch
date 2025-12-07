@@ -234,14 +234,27 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   isCustom: _isCustomGoal,
                 );
 
-                await _storage.saveGoal(newGoal);
-                setState(() {
-                  _dailyGoal = newGoal;
-                  _isCustomGoal = false;
-                  _customGoalController.clear();
-                });
+                final success = await _storage.saveGoal(newGoal);
 
-                if (dialogContext.mounted) Navigator.pop(dialogContext);
+                if (success) {
+                  setState(() {
+                    _dailyGoal = newGoal;
+                    _isCustomGoal = false;
+                    _customGoalController.clear();
+                  });
+
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                } else {
+                  // Show error if save failed
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Failed to save goal. Please try again.'),
+                        backgroundColor: Color(0xFF8b1a1a),
+                      ),
+                    );
+                  }
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0a7e3e),
@@ -279,9 +292,25 @@ class _HistoryScreenState extends State<HistoryScreen> {
               final updated = _sessions
                   .where((s) => s.id != sessionId)
                   .toList();
-              await _storage.saveSessions(updated);
-              setState(() => _sessions = updated);
-              if (dialogContext.mounted) Navigator.pop(dialogContext);
+
+              final success = await _storage.saveSessions(updated);
+
+              if (success) {
+                setState(() => _sessions = updated);
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              } else {
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Failed to delete session. Please try again.',
+                      ),
+                      backgroundColor: Color(0xFF8b1a1a),
+                    ),
+                  );
+                }
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF8b1a1a),
@@ -314,9 +343,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
-              await _storage.saveSessions([]);
-              setState(() => _sessions = []);
-              if (dialogContext.mounted) Navigator.pop(dialogContext);
+              final success = await _storage.saveSessions([]);
+
+              if (success) {
+                setState(() => _sessions = []);
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              } else {
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Failed to clear history. Please try again.',
+                      ),
+                      backgroundColor: Color(0xFF8b1a1a),
+                    ),
+                  );
+                }
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF8b1a1a),

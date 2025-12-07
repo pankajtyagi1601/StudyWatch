@@ -130,9 +130,23 @@ class _TimerScreenState extends State<TimerScreen> {
 
     final sessions = await _storage.loadSession();
     sessions.insert(0, session);
-    await _storage.saveSessions(sessions);
+    final success = await _storage.saveSessions(sessions); // ✅ Capture result
 
-    print('✅ Session saved: ${formatTime(_milliseconds)}');
+    if (success) {
+      print('Session saved: ${formatTime(_milliseconds)}');
+    } else {
+      print('Failed to save session');
+      // Show error to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to save session. Please try again.'),
+            backgroundColor: Color(0xFF8b1a1a),
+          ),
+        );
+      }
+    }
+
     _resetTimerState();
   }
 

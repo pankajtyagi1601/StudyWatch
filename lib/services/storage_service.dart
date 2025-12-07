@@ -10,10 +10,16 @@ class StorageService {
   static const String _goalKey = "daily_goal";
 
   /// Save sessions to local storage
-  Future<void> saveSessions(List<Session> sessions) async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonList = sessions.map((s) => s.toJson()).toList();
-    await prefs.setString(_sessionKey, jsonEncode(jsonList));
+  Future<bool> saveSessions(List<Session> sessions) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonList = sessions.map((s) => s.toJson()).toList();
+      await prefs.setString(_sessionKey, jsonEncode(jsonList));
+      return true; // Success indicator
+    } catch (e) {
+      print('Error saving sessions: $e');
+      return false; // Failure indicator
+    }
   }
 
   /// Load sessions from local storage
@@ -34,9 +40,15 @@ class StorageService {
   }
 
   /// Save daily goal to local storage
-  Future<void> saveGoal(StudyGoal goal) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_goalKey, jsonEncode(goal.toJson()));
+  Future<bool> saveGoal(StudyGoal goal) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_goalKey, jsonEncode(goal.toJson()));
+      return true; // Success indicator
+    } catch (e) {
+      print('Error saving goal: $e');
+      return false; // Failure indicator
+    }
   }
 
   /// Load daily goal from local storage
