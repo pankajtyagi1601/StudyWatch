@@ -1,5 +1,3 @@
-// lib/screens/timer_screen.dart (FIXED - Laps below buttons)
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,7 +58,7 @@ class _TimerScreenState extends State<TimerScreen> {
       setState(() {
         final now = DateTime.now();
         final elapsed = now.difference(_startTime!).inMilliseconds;
-        _milliseconds = _lapStartTime + elapsed;
+        _milliseconds = elapsed;
       });
     });
   }
@@ -73,11 +71,14 @@ class _TimerScreenState extends State<TimerScreen> {
       _lapStartTime = _milliseconds;
     });
 
+    final previouslyElapsed = _milliseconds;
+    _startTime = DateTime.now();
+
     _timer = Timer.periodic(const Duration(milliseconds: 10), (timer) {
       setState(() {
         final now = DateTime.now();
         final elapsed = now.difference(_startTime!).inMilliseconds;
-        _milliseconds = _lapStartTime + elapsed;
+        _milliseconds = previouslyElapsed + elapsed;
       });
     });
   }
@@ -478,7 +479,7 @@ class _TimerScreenState extends State<TimerScreen> {
                     if (!_isRunning && !_isPaused) ...[
                       const SizedBox(width: 85),
                       _buildControlButton(
-                        icon: Icons.play_arrow,
+                        icon: Icons.play_arrow_rounded,
                         color: AppConstants.primaryGreen,
                         borderColor: AppConstants.primaryGreen.withValues(
                           alpha: 0.5,
@@ -488,13 +489,13 @@ class _TimerScreenState extends State<TimerScreen> {
                       const SizedBox(width: 85),
                     ] else if (_isPaused) ...[
                       _buildControlButton(
-                        icon: Icons.refresh,
+                        icon: Icons.refresh_rounded,
                         color: AppConstants.textBeige,
                         borderColor: AppConstants.borderDark,
                         onPressed: _resetTimer,
                       ),
                       _buildControlButton(
-                        icon: Icons.play_arrow,
+                        icon: Icons.play_arrow_rounded,
                         color: AppConstants.secondaryOrange,
                         borderColor: AppConstants.secondaryOrange.withValues(
                           alpha: 0.36,
@@ -502,7 +503,7 @@ class _TimerScreenState extends State<TimerScreen> {
                         onPressed: _continueTimer,
                       ),
                       _buildControlButton(
-                        icon: Icons.stop,
+                        icon: Icons.stop_rounded,
                         color: AppConstants.primaryGreen,
                         borderColor: AppConstants.primaryGreen.withValues(
                           alpha: 0.46,
@@ -662,7 +663,7 @@ class _TimerScreenState extends State<TimerScreen> {
         border: Border.all(color: borderColor ?? color, width: 1),
       ),
       child: IconButton(
-        icon: Icon(icon, size: 40),
+        icon: Icon(icon, size: 50),
         color: color,
         onPressed: onPressed,
       ),
