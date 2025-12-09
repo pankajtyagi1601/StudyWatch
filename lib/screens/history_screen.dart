@@ -13,10 +13,10 @@ class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
   @override
-  State<HistoryScreen> createState() => _HistoryScreenState();
+  State<HistoryScreen> createState() => HistoryScreenState();
 }
 
-class _HistoryScreenState extends State<HistoryScreen> {
+class HistoryScreenState extends State<HistoryScreen> {
   final StorageService _storage = StorageService();
   List<Session> _sessions = [];
   StudyGoal? _dailyGoal;
@@ -30,7 +30,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _loadData();
+    loadData();
   }
 
   @override
@@ -40,7 +40,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     super.dispose();
   }
 
-  Future<void> _loadData() async {
+  Future<void> loadData() async {
+    if (!mounted) return; // Check if widget is still mounted
+
     setState(() => _isLoading = true);
     final sessions = await _storage.loadSession();
     final goal = await _storage.loadGoal();
@@ -421,7 +423,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: _loadData,
+          onRefresh: loadData,
           color: AppConstants.primaryGreen,
           child: Column(
             children: [

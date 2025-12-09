@@ -12,10 +12,10 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeScreenState extends State<HomeScreen> {
   final StorageService _storage = StorageService();
   List<Session> _sessions = [];
   StudyGoal? _dailyGoal;
@@ -25,7 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadData();
+    loadData();
   }
 
   @override
@@ -38,10 +38,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     // This is called when the screen becomes visible
     // It's cheaper than polling every second
-    _loadData();
+    loadData();
   }
 
-  Future<void> _loadData() async {
+  Future<void> loadData() async {
+    if (!mounted) return; // Check if widget is still mounted
+
     setState(() => _isLoading = true);
 
     final sessions = await _storage.loadSession();
@@ -111,133 +113,140 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 40),
-              Text(
-                "Study Overview",
-                style: GoogleFonts.exo2(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+        child: RefreshIndicator(
+          onRefresh: loadData,
+          color: AppConstants.primaryGreen,
+          child: SingleChildScrollView(
+            physics:
+                const AlwaysScrollableScrollPhysics(), // NEW: Enable pull-to-refresh
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 40),
+                Text(
+                  "Study Overview",
+                  style: GoogleFonts.exo2(
+                    fontSize: 32,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-              // Today's progress
-              _buildStatCard(
-                label: "Today's Study Time",
-                value: formatTime(_todayTotal),
-                child: _dailyGoal != null
-                    ? Column(
-                        children: [
-                          const SizedBox(height: 12),
-                          // Progress Bar
-                          Container(
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: AppConstants.textGrayLight2,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            width: double.infinity,
-                            child: FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: _getProgressPercentage() / 100, //100
-                              child: Container(
+                // Today's progress
+                _buildStatCard(
+                  label: "Today's Study Time",
+                  value: formatTime(_todayTotal),
+                  child: _dailyGoal != null
+                      ? Column(
+                          children: [
+                            const SizedBox(height: 12),
+                            // Progress Bar
+                            Container(
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: AppConstants.textGrayLight2,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              width: double.infinity,
+                              child: FractionallySizedBox(
                                 alignment: Alignment.centerLeft,
-                                decoration: BoxDecoration(
-                                  color: _getProgressPercentage() >= 100
-                                      ? AppConstants.gold
-                                      : AppConstants.primaryGreen,
-                                  borderRadius: BorderRadius.circular(4),
+                                widthFactor:
+                                    _getProgressPercentage() / 100, //100
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  decoration: BoxDecoration(
+                                    color: _getProgressPercentage() >= 100
+                                        ? AppConstants.gold
+                                        : AppConstants.primaryGreen,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: _dailyGoal != null
-                                          ? 'Daily Goal: '
-                                          : 'No goal set',
-                                      style: const TextStyle(
-                                        color: AppConstants.textGray,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    if (_dailyGoal != null)
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text.rich(
+                                  TextSpan(
+                                    children: [
                                       TextSpan(
-                                        text: formatMinutes(
-                                          _dailyGoal!.dailyGoalMinutes,
-                                        ),
-                                        style: GoogleFonts.orbitron(
+                                        text: _dailyGoal != null
+                                            ? 'Daily Goal: '
+                                            : 'No goal set',
+                                        style: const TextStyle(
                                           color: AppConstants.textGray,
-                                          fontSize: 13,
+                                          fontSize: 16,
                                         ),
                                       ),
-                                  ],
+                                      if (_dailyGoal != null)
+                                        TextSpan(
+                                          text: formatMinutes(
+                                            _dailyGoal!.dailyGoalMinutes,
+                                          ),
+                                          style: GoogleFonts.orbitron(
+                                            color: AppConstants.textGray,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '${_getProgressPercentage().toStringAsFixed(0)}%',
-                                style: GoogleFonts.orbitron(
-                                  fontSize: 14,
-                                  color: _getProgressPercentage() >= 100
-                                      ? AppConstants.gold
-                                      : AppConstants.primaryGreen,
-                                  fontWeight: FontWeight.bold,
+                                Text(
+                                  '${_getProgressPercentage().toStringAsFixed(0)}%',
+                                  style: GoogleFonts.orbitron(
+                                    fontSize: 14,
+                                    color: _getProgressPercentage() >= 100
+                                        ? AppConstants.gold
+                                        : AppConstants.primaryGreen,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      )
-                    : null,
-              ),
+                              ],
+                            ),
+                          ],
+                        )
+                      : null,
+                ),
 
-              // Weekly Stats
-              _buildStatCard(
-                label: 'This Week',
-                value: formatTime(weekTotal),
-                subText: '${_sessions.length} total sessions',
-              ),
+                // Weekly Stats
+                _buildStatCard(
+                  label: 'This Week',
+                  value: formatTime(weekTotal),
+                  subText: '${_sessions.length} total sessions',
+                ),
 
-              // Today's Sessions
-              _buildStatCard(
-                label: "Today's Sessions",
-                value: todaySessions.length.toString(),
-                subText: todaySessions.isNotEmpty
-                    ? 'Average: ${formatTime(_todayTotal ~/ todaySessions.length)}'
-                    : null,
-              ),
+                // Today's Sessions
+                _buildStatCard(
+                  label: "Today's Sessions",
+                  value: todaySessions.length.toString(),
+                  subText: todaySessions.isNotEmpty
+                      ? 'Average: ${formatTime(_todayTotal ~/ todaySessions.length)}'
+                      : null,
+                ),
 
-              // Quick Stats
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildQuickStatBox(
-                      value: _sessions.length.toString(),
-                      label: 'Total Sessions',
+                // Quick Stats
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildQuickStatBox(
+                        value: _sessions.length.toString(),
+                        label: 'Total Sessions',
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildQuickStatBox(
-                      value: formatMinutes(msToMinutes(allTimeTotal)),
-                      label: 'All Time',
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildQuickStatBox(
+                        value: formatMinutes(msToMinutes(allTimeTotal)),
+                        label: 'All Time',
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

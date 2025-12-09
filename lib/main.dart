@@ -24,9 +24,7 @@ class MyApp extends StatelessWidget {
           primary: const Color(0xFF0a7e3e),
           secondary: const Color(0xFFFF7518),
         ),
-        textTheme: GoogleFonts.exo2TextTheme(
-          Theme.of(context).textTheme,
-        ),
+        textTheme: GoogleFonts.exo2TextTheme(Theme.of(context).textTheme),
         useMaterial3: true,
       ),
       home: const MainScreen(),
@@ -45,22 +43,38 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const HistoryScreen(),
-    const TimerScreen(),
-  ];
+  final GlobalKey<HomeScreenState> _homeKey = GlobalKey<HomeScreenState>();
+  final GlobalKey<HistoryScreenState> _historyKey =
+      GlobalKey<HistoryScreenState>();
+
+  void _refreshAllScreens() {
+    _homeKey.currentState?.loadData();
+    _historyKey.currentState?.loadData();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          HomeScreen(key: _homeKey),
+          HistoryScreen(key: _historyKey),
+          TimerScreen(onSessionComplete: _refreshAllScreens),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
           setState(() {
             _currentIndex = index;
           });
+          // Refresh data when switching to Home or History tab
+          if (index == 0) {
+            _homeKey.currentState?.loadData();
+          } else if (index == 1) {
+            _historyKey.currentState?.loadData();
+          }
         },
         backgroundColor: const Color(0xFF1a1a1a),
         selectedItemColor: const Color(0xFF0a7e3e),

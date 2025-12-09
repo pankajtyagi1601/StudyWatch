@@ -10,7 +10,9 @@ import 'package:study_timer/services/storage_service.dart';
 import 'package:study_timer/utils/time_utils.dart';
 
 class TimerScreen extends StatefulWidget {
-  const TimerScreen({super.key});
+  final VoidCallback? onSessionComplete; // NEW: Add callback
+
+  const TimerScreen({super.key, this.onSessionComplete});
 
   @override
   State<TimerScreen> createState() => _TimerScreenState();
@@ -56,7 +58,9 @@ class _TimerScreenState extends State<TimerScreen> {
 
     _timer = Timer.periodic(AppConstants.timerInterval, (timer) {
       setState(() {
-        _milliseconds += 10;
+        final now = DateTime.now();
+        final elapsed = now.difference(_startTime!).inMilliseconds;
+        _milliseconds = _lapStartTime + elapsed;
       });
     });
   }
@@ -65,12 +69,15 @@ class _TimerScreenState extends State<TimerScreen> {
     setState(() {
       _isRunning = true;
       _isPaused = false;
+      _startTime = DateTime.now();
       _lapStartTime = _milliseconds;
     });
 
     _timer = Timer.periodic(const Duration(milliseconds: 10), (timer) {
       setState(() {
-        _milliseconds += 10;
+        final now = DateTime.now();
+        final elapsed = now.difference(_startTime!).inMilliseconds;
+        _milliseconds = _lapStartTime + elapsed;
       });
     });
   }
@@ -137,10 +144,11 @@ class _TimerScreenState extends State<TimerScreen> {
 
     final sessions = await _storage.loadSession();
     sessions.insert(0, session);
-    final success = await _storage.saveSessions(sessions); // ✅ Capture result
+    final success = await _storage.saveSessions(sessions);
 
     if (success) {
       print('Session saved: ${formatTime(_milliseconds)}');
+      widget.onSessionComplete?.call();
     } else {
       print('Failed to save session');
       // Show error to user
