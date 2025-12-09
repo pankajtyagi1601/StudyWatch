@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +10,7 @@ import 'package:study_timer/models/session.dart';
 import 'package:study_timer/models/study_goal.dart';
 import 'package:study_timer/services/storage_service.dart';
 import 'package:study_timer/utils/time_utils.dart';
+import 'package:share_plus/share_plus.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -86,6 +90,33 @@ class HomeScreenState extends State<HomeScreen> {
         .fold(0, (total, session) => total + session.duration);
   }
 
+  Future<void> _exportData() async {
+    final sessions = await _storage.loadSession();
+    final goal = await _storage.loadGoal();
+
+    final data = {
+      'sessions': sessions.map((s) => s.toJson()).toList(),
+      'goal': goal?.toJson(),
+      'exported_at': DateTime.now().toIso8601String(),
+    };
+
+    final jsonString = const JsonEncoder.withIndent('  ').convert(data);
+
+    // Convert to file
+    final tempDir = await getTemporaryDirectory();
+    final filePath = '${tempDir.path}/study_timer_export.json';
+    final file = File(filePath);
+
+    await file.writeAsString(jsonString);
+
+    // Share the file (correct modern API)
+    await Share.shareXFiles(
+      [XFile(filePath)],
+      text: 'Study Timer Data Export',
+      subject: 'Study Timer Export',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     /// Show loading indicator while data is being fetched
@@ -118,12 +149,11 @@ class HomeScreenState extends State<HomeScreen> {
           color: AppConstants.primaryGreen,
           child: SingleChildScrollView(
             physics:
-                const AlwaysScrollableScrollPhysics(), // NEW: Enable pull-to-refresh
+                const AlwaysScrollableScrollPhysics(), 
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 40),
                 Text(
                   "Study Overview",
                   style: GoogleFonts.exo2(
@@ -245,6 +275,8 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+
+                _buildExportBox(),
               ],
             ),
           ),
@@ -320,6 +352,7 @@ class HomeScreenState extends State<HomeScreen> {
 
   Widget _buildQuickStatBox({required String value, required String label}) {
     return Container(
+      margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppConstants.backgroundDark,
@@ -340,6 +373,49 @@ class HomeScreenState extends State<HomeScreen> {
             label,
             style: const TextStyle(fontSize: 12, color: AppConstants.textGray),
             textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExportBox() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppConstants.backgroundDark,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            spreadRadius: 2,
+            blurRadius: 10,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ElevatedButton.icon(
+            onPressed: _exportData,
+            icon: const Icon(
+              Icons.file_download_outlined,
+              size: 28,
+              color: Colors.white,
+            ),
+            label: Text(
+              'Export Data',
+              style: const TextStyle(fontSize: 20, color: Colors.white),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppConstants.primaryGreen,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              minimumSize: Size(double.infinity, 50),
+            ),
           ),
         ],
       ),
