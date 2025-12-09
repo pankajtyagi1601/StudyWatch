@@ -20,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Session> _sessions = [];
   StudyGoal? _dailyGoal;
   int _todayTotal = 0;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -41,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+
     final sessions = await _storage.loadSession();
     final goal = await _storage.loadGoal();
 
@@ -49,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _sessions = sessions;
         _dailyGoal = goal;
         _todayTotal = getTodayStudyTime(sessions);
+        _isLoading = false;
       });
     }
   }
@@ -82,6 +86,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    /// Show loading indicator while data is being fetched
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(color: AppConstants.primaryGreen),
+              SizedBox(height: 16),
+              Text(
+                'Loading your study data...',
+                style: TextStyle(color: AppConstants.textGray, fontSize: 16),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final todaySessions = _getTodaySessions();
     final weekTotal = _getWeekTotal();
     final allTimeTotal = _sessions.fold(0, (sum, s) => sum + s.duration);
@@ -116,16 +139,18 @@ class _HomeScreenState extends State<HomeScreen> {
                           Container(
                             height: 8,
                             decoration: BoxDecoration(
-                              color: AppConstants.backgroundDark,
+                              color: AppConstants.textGrayLight2,
                               borderRadius: BorderRadius.circular(4),
                             ),
+                            width: double.infinity,
                             child: FractionallySizedBox(
                               alignment: Alignment.centerLeft,
                               widthFactor: _getProgressPercentage() / 100, //100
                               child: Container(
+                                alignment: Alignment.centerLeft,
                                 decoration: BoxDecoration(
                                   color: _getProgressPercentage() >= 100
-                                      ? const Color(0xFFFFD700)
+                                      ? AppConstants.gold
                                       : AppConstants.primaryGreen,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
@@ -136,19 +161,37 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'Goal: ${formatMinutes(_dailyGoal!.dailyGoalMinutes)}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color(0xFF888888),
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: _dailyGoal != null
+                                          ? 'Daily Goal: '
+                                          : 'No goal set',
+                                      style: const TextStyle(
+                                        color: AppConstants.textGray,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    if (_dailyGoal != null)
+                                      TextSpan(
+                                        text: formatMinutes(
+                                          _dailyGoal!.dailyGoalMinutes,
+                                        ),
+                                        style: GoogleFonts.orbitron(
+                                          color: AppConstants.textGray,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                               Text(
                                 '${_getProgressPercentage().toStringAsFixed(0)}%',
-                                style: TextStyle(
+                                style: GoogleFonts.orbitron(
                                   fontSize: 14,
                                   color: _getProgressPercentage() >= 100
-                                      ? const Color(0xFFFFD700)
+                                      ? AppConstants.gold
                                       : AppConstants.primaryGreen,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -207,6 +250,31 @@ class _HomeScreenState extends State<HomeScreen> {
     String? subText,
     Widget? child,
   }) {
+    TextSpan buildStyledSubText(String text) {
+      final RegExp regex = RegExp(r'(\d+|\D+)');
+      final matches = regex.allMatches(text);
+
+      return TextSpan(
+        children: matches.map((match) {
+          final String part = match.group(0)!;
+          final bool isNumber = RegExp(r'^\d+').hasMatch(part);
+
+          return TextSpan(
+            text: part,
+            style: isNumber
+                ? GoogleFonts.orbitron(
+                    fontSize: 14,
+                    color: AppConstants.textGrayLight,
+                  )
+                : GoogleFonts.exo2(
+                    fontSize: 14,
+                    color: AppConstants.textGrayLight,
+                  ),
+          );
+        }).toList(),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
@@ -214,17 +282,18 @@ class _HomeScreenState extends State<HomeScreen> {
         color: AppConstants.backgroundDark,
         borderRadius: BorderRadius.circular(16),
       ),
+      width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+            style: const TextStyle(fontSize: 14, color: AppConstants.textGray),
           ),
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
+            style: GoogleFonts.orbitron(
               fontSize: 36,
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -232,10 +301,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           if (subText != null) ...[
             const SizedBox(height: 8),
-            Text(
-              subText,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF666666)),
-            ),
+            RichText(text: buildStyledSubText(subText)),
           ],
           if (child != null) child,
         ],
@@ -254,16 +320,16 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(
             value,
-            style: const TextStyle(
+            style: GoogleFonts.orbitron(
               fontSize: 24,
-              color: Color(0xFF0a7e3e),
+              color: AppConstants.primaryGreen,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
+            style: const TextStyle(fontSize: 12, color: AppConstants.textGray),
             textAlign: TextAlign.center,
           ),
         ],

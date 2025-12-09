@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:study_timer/constants/app_constants.dart';
 import 'package:study_timer/models/lap.dart';
 import 'package:study_timer/models/session.dart';
@@ -147,7 +148,7 @@ class _TimerScreenState extends State<TimerScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to save session. Please try again.'),
-            backgroundColor: Color(0xFF8b1a1a),
+            backgroundColor: AppConstants.darkRed,
           ),
         );
       }
@@ -186,7 +187,7 @@ class _TimerScreenState extends State<TimerScreen> {
           children: [
             const Text(
               'Add a label to track your focus',
-              style: TextStyle(color: Color(0xFF888888), fontSize: 14),
+              style: TextStyle(color: AppConstants.textGray, fontSize: 14),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -195,12 +196,12 @@ class _TimerScreenState extends State<TimerScreen> {
               maxLength: 40,
               decoration: InputDecoration(
                 hintText: 'e.g., Articles, EXAM Preps, Research...',
-                hintStyle: const TextStyle(color: Color(0xFF666666)),
+                hintStyle: const TextStyle(color: AppConstants.textGrayLight),
                 filled: true,
-                fillColor: const Color(0xFF2a2a2a),
+                fillColor: AppConstants.backgroundMedium,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF333333)),
+                  borderSide: const BorderSide(color: AppConstants.borderDark),
                 ),
               ),
               onChanged: (value) => _sessionLabel = value,
@@ -224,7 +225,7 @@ class _TimerScreenState extends State<TimerScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppConstants.primaryGreen,
             ),
-            child: const Text('Start'),
+            child: const Text('Start', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -247,7 +248,7 @@ class _TimerScreenState extends State<TimerScreen> {
           children: [
             const Text(
               'What did you learn or accomplish?',
-              style: TextStyle(color: Color(0xFF888888), fontSize: 14),
+              style: TextStyle(color: AppConstants.textGray, fontSize: 14),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -256,12 +257,12 @@ class _TimerScreenState extends State<TimerScreen> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'e.g., Completed chapter 5, learned about...',
-                hintStyle: const TextStyle(color: Color(0xFF666666)),
+                hintStyle: const TextStyle(color: AppConstants.textGrayLight),
                 filled: true,
-                fillColor: const Color(0xFF2a2a2a),
+                fillColor: AppConstants.backgroundMedium,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF333333)),
+                  borderSide: const BorderSide(color: AppConstants.borderDark),
                 ),
               ),
               onChanged: (value) => _sessionNotes = value,
@@ -284,7 +285,10 @@ class _TimerScreenState extends State<TimerScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppConstants.primaryGreen,
             ),
-            child: const Text('Save'),
+            child: const Text(
+              'Save',
+              style: TextStyle(color: AppConstants.textWhite),
+            ),
           ),
         ],
       ),
@@ -300,19 +304,22 @@ class _TimerScreenState extends State<TimerScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Existing Session',
-          style: TextStyle(color: Color(0xFFFF7518), fontSize: 24),
+          style: TextStyle(color: AppConstants.secondaryOrange, fontSize: 24),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               'You have a paused session with ${formatTime(_milliseconds)} on the timer.',
-              style: const TextStyle(color: Color(0xFF888888), fontSize: 14),
+              style: const TextStyle(
+                color: AppConstants.textGray,
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 12),
             const Text(
               'Starting a new session will discard this time. What would you like to do?',
-              style: TextStyle(color: Color(0xFF888888), fontSize: 14),
+              style: TextStyle(color: AppConstants.textGray, fontSize: 14),
             ),
           ],
         ),
@@ -324,7 +331,7 @@ class _TimerScreenState extends State<TimerScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              _continueTimer(); // Resume existing session
+              _continueTimer();
             },
             style: TextButton.styleFrom(
               foregroundColor: AppConstants.primaryGreen,
@@ -334,8 +341,8 @@ class _TimerScreenState extends State<TimerScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              _resetTimer(); // Clear existing session
-              _startTimer(); // Start fresh
+              _resetTimer();
+              _startTimer();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppConstants.secondaryOrange,
@@ -359,14 +366,17 @@ class _TimerScreenState extends State<TimerScreen> {
             children: [
               // Timer Display (Fixed position, large size)
               SizedBox(
-                height: screenHeight * 0.75, // Takes most of screen
+                height: screenHeight * 0.715, // Takes most of screen
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Session Label - FIXED: isNotEmpty
-                    if (_sessionLabel.isNotEmpty)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 40),
+                    Visibility(
+                      visible: _sessionLabel.isNotEmpty,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 8,
@@ -381,56 +391,68 @@ class _TimerScreenState extends State<TimerScreen> {
                         child: Text(
                           _sessionLabel,
                           style: const TextStyle(
-                            color: Color(0xFF0a7e3e),
+                            color: AppConstants.primaryGreen,
                             fontSize: 16,
                           ),
                         ),
                       ),
-
-                    // Hours
-                    Text(
-                      timeComp.hours,
-                      style: TextStyle(
-                        fontSize: screenHeight * 0.15,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        height: 0.8,
-                      ),
                     ),
 
-                    // Minutes
-                    Text(
-                      timeComp.minutes,
-                      style: TextStyle(
-                        fontSize: screenHeight * 0.15,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        height: 0.8,
-                      ),
-                    ),
+                    SizedBox(height: 40),
 
-                    // Seconds
-                    Text(
-                      timeComp.seconds,
-                      style: TextStyle(
-                        fontSize: screenHeight * 0.15,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        height: 0.8,
-                      ),
-                    ),
+                    SizedBox(
+                      height: screenHeight * 0.55,
+                      child: (Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          // Hours
+                          Text(
+                            timeComp.hours,
+                            style: GoogleFonts.orbitron(
+                              fontSize: screenHeight * 0.17,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w300,
+                              height: 0.8,
+                            ),
+                          ),
 
-                    // Milliseconds - FIXED: Different for running vs paused
-                    Text(
-                      _isRunning
-                          ? '.${timeComp.deciseconds}'
-                          : '.${timeComp.centiseconds}',
-                      style: TextStyle(
-                        fontSize: screenHeight * 0.08,
-                        color: const Color(0xFF888888),
-                        fontWeight: FontWeight.bold,
-                        height: 0.8,
-                      ),
+                          // Minutes
+                          Text(
+                            timeComp.minutes,
+                            style: GoogleFonts.orbitron(
+                              fontSize: screenHeight * 0.17,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w300,
+                              height: 0.8,
+                            ),
+                          ),
+
+                          // Seconds
+                          Text(
+                            timeComp.seconds,
+                            style: GoogleFonts.orbitron(
+                              fontSize: screenHeight * 0.17,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w300,
+                              height: 0.8,
+                            ),
+                          ),
+
+                          SizedBox(height: 20),
+                          // Milliseconds - FIXED: Different for running vs paused
+                          Text(
+                            _isRunning
+                                ? '.${timeComp.deciseconds}'
+                                : '.${timeComp.centiseconds}',
+                            style: GoogleFonts.orbitron(
+                              fontSize: screenHeight * 0.05,
+                              color: AppConstants.textGray,
+                              fontWeight: FontWeight.w200,
+                              height: 0.8,
+                            ),
+                          ),
+                        ],
+                      )),
                     ),
                   ],
                 ),
@@ -450,9 +472,9 @@ class _TimerScreenState extends State<TimerScreen> {
                       _buildControlButton(
                         icon: Icons.play_arrow,
                         color: AppConstants.primaryGreen,
-                        borderColor: const Color(
-                          0xFF0a7e3e,
-                        ).withValues(alpha: 0.5),
+                        borderColor: AppConstants.primaryGreen.withValues(
+                          alpha: 0.5,
+                        ),
                         onPressed: _startTimer,
                       ),
                       const SizedBox(width: 85),
@@ -466,17 +488,17 @@ class _TimerScreenState extends State<TimerScreen> {
                       _buildControlButton(
                         icon: Icons.play_arrow,
                         color: AppConstants.secondaryOrange,
-                        borderColor: const Color(
-                          0xFFFF7518,
-                        ).withValues(alpha: 0.36),
+                        borderColor: AppConstants.secondaryOrange.withValues(
+                          alpha: 0.36,
+                        ),
                         onPressed: _continueTimer,
                       ),
                       _buildControlButton(
                         icon: Icons.stop,
                         color: AppConstants.primaryGreen,
-                        borderColor: const Color(
-                          0xFF0a7e3e,
-                        ).withValues(alpha: 0.46),
+                        borderColor: AppConstants.primaryGreen.withValues(
+                          alpha: 0.46,
+                        ),
                         onPressed: _stopTimer,
                       ),
                     ] else ...[
@@ -489,9 +511,9 @@ class _TimerScreenState extends State<TimerScreen> {
                       _buildControlButton(
                         icon: Icons.pause,
                         color: AppConstants.secondaryOrange,
-                        borderColor: const Color(
-                          0xFFFF7518,
-                        ).withValues(alpha: 0.36),
+                        borderColor: AppConstants.secondaryOrange.withValues(
+                          alpha: 0.36,
+                        ),
                         onPressed: _pauseTimer,
                       ),
                       const SizedBox(width: 85),
@@ -522,9 +544,9 @@ class _TimerScreenState extends State<TimerScreen> {
                           Expanded(
                             flex: 1,
                             child: Text(
-                              'Break',
+                              'Total',
                               style: TextStyle(
-                                color: Color(0xFF888888),
+                                color: AppConstants.textGray,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -536,7 +558,7 @@ class _TimerScreenState extends State<TimerScreen> {
                               'Break Time',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Color(0xFF888888),
+                                color: AppConstants.textGray,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -545,10 +567,10 @@ class _TimerScreenState extends State<TimerScreen> {
                           Expanded(
                             flex: 1,
                             child: Text(
-                              'Total',
+                              'Break',
                               textAlign: TextAlign.right,
                               style: TextStyle(
-                                color: Color(0xFF888888),
+                                color: AppConstants.textGray,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -556,7 +578,7 @@ class _TimerScreenState extends State<TimerScreen> {
                           ),
                         ],
                       ),
-                      const Divider(color: Color(0xFF333333), height: 20),
+                      const Divider(color: AppConstants.borderDark, height: 20),
 
                       // Laps List
                       ..._laps.asMap().entries.map((entry) {
@@ -570,7 +592,7 @@ class _TimerScreenState extends State<TimerScreen> {
                                 flex: 1,
                                 child: Text(
                                   '#${_laps.length - index}',
-                                  style: const TextStyle(
+                                  style: GoogleFonts.orbitron(
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w500,
@@ -582,8 +604,8 @@ class _TimerScreenState extends State<TimerScreen> {
                                 child: Text(
                                   formatTime(lap.lapTime),
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFF0a7e3e),
+                                  style: GoogleFonts.orbitron(
+                                    color: AppConstants.primaryGreen,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -594,9 +616,11 @@ class _TimerScreenState extends State<TimerScreen> {
                                 child: Text(
                                   formatTime(lap.totalTime),
                                   textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                    color: Color(0xFF888888),
+                                  style: GoogleFonts.orbitron(
+                                    color: AppConstants.textGray,
                                     fontSize: 14,
+                                    height: 0.05,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),

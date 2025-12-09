@@ -35,6 +35,7 @@ class AppConstants {
   static const Color textWhite = Colors.white;
   static const Color textGray = Color(0xFF888888);
   static const Color textGrayLight = Color(0xFF666666);
+  static const Color textGrayLight2 = Color.fromARGB(255, 60, 60, 60);
   static const Color textGrayLighter = Color(0xFFCCCCCC);
   static const Color textBeige = Color(0xFFb9afaf);
   

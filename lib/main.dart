@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:study_timer/screens/history_screen.dart';
 import 'package:study_timer/screens/home_screen.dart';
 import 'package:study_timer/screens/timer_screen.dart';
@@ -22,6 +23,9 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.dark(
           primary: const Color(0xFF0a7e3e),
           secondary: const Color(0xFFFF7518),
+        ),
+        textTheme: GoogleFonts.exo2TextTheme(
+          Theme.of(context).textTheme,
         ),
         useMaterial3: true,
       ),
@@ -50,10 +54,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
@@ -66,18 +67,12 @@ class _MainScreenState extends State<MainScreen> {
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
             icon: Icon(Icons.history_edu),
             label: 'History',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.timer),
-            label: 'Timer',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.timer), label: 'Timer'),
         ],
       ),
     );
